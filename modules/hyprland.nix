@@ -10,11 +10,18 @@ let
   hyprctl = getExe' pkgs.hyprland "hyprctl";
   dpms = action: "${hyprctl} dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
 
+  # "output, mode, position, scale[, transform]" -> hl.monitor table.
+  # The Lua API is typed: transform must be an integer, not a string.
   toMonitor =
     spec:
-    listToAttrs (
-      zipListsWith nameValuePair [ "output" "mode" "position" "scale" ] (map trim (splitString "," spec))
-    );
+    let
+      attrs = listToAttrs (
+        zipListsWith nameValuePair [ "output" "mode" "position" "scale" "transform" ] (
+          map trim (splitString "," spec)
+        )
+      );
+    in
+    attrs // optionalAttrs (attrs ? transform) { transform = toInt attrs.transform; };
 
   # wallpaper = builtins.fetchurl "https://github.com/vinceliuice/Fluent-gtk-theme/blob/Wallpaper/wallpaper-4k/Fluent-mountain-night.png?raw=true";
   wallpaper = "${pkgs.nixos-artwork.wallpapers.binary-blue}/share/backgrounds/nixos/nix-wallpaper-binary-blue.png";
@@ -31,28 +38,21 @@ let
       enable = true;
       configType = "lua";
       settings = {
-        monitor = map toMonitor cfg.hyprland.monitors;
+        monitor = map toMonitor cfg.hyprland.monitor;
 
         config = {
           general = {
-            gaps_in = 0;
-            gaps_out = 0;
+            gaps_in = 1;
+            gaps_out = 1;
             border_size = 2;
-            "col.active_border" = {
-              colors = [
-                "rgba(33ccffee)"
-                "rgba(00ff99ee)"
-              ];
-              angle = 45;
-            };
+            "col.active_border" = "rgba(00ff99ee)";
             "col.inactive_border" = "rgba(595959aa)";
             resize_on_border = true;
             allow_tearing = false;
-            layout = "master";
           };
 
           decoration = {
-            rounding = 3;
+            rounding = 2;
             active_opacity = 1.0;
             inactive_opacity = 0.97;
             shadow = {
@@ -255,9 +255,9 @@ let
 
           label = [
             {
-              position = "-130, -70";
-              halign = "right";
-              valign = "top";
+              position = "0, 80";
+              halign = "center";
+              valign = "center";
               font_size = 70;
               text = "cmd[update:1000] echo \"<span foreground='white'>$(date +\"%T\")</span>\"";
             }
@@ -323,9 +323,9 @@ in
   options.dotfiles.desktop = {
     hyprland = {
       enable = mkEnableOption "Enable Hyprland";
-      monitors = mkOption {
+      monitor = mkOption {
         type = types.listOf types.str;
-        default = [ ", preferred, 0x0, 1.0" ];
+        default = [ ", preferred, 0x0, 1.0, 0" ];
 
       };
     };

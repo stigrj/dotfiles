@@ -25,6 +25,7 @@ let
     docker-compose
     dive # explore docker layers
     gettext
+    claude-code
     gnum4
     chromedriver # for selenium
     jq
@@ -94,6 +95,16 @@ let
         matplotlib
         tkinter
         virtualenv
+        pytest
+        jupyter
+        pandas
+        scipy
+        plotly
+        breathe
+        sphinx
+        sphinx-rtd-theme
+        qcelemental
+        networkx
       ]
     ))
   ];
